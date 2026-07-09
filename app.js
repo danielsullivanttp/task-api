@@ -1,13 +1,26 @@
-const express = require('express')
+const express = require("express");
+const dbConnection  = require("./db");
+const tasksRouter = require("./routes/tasks");
+const usersRouter = require("./routes/users");
+
 const app = express();
-const dbConnection = require ('./db')
 
 app.use(express.json());
+app.use("/api/users", usersRouter);
 
-app.get('/health', (req, res) =>{
-    res.json({status: "ok"})
-})
+app.use("/api/tasks", tasksRouter);
+app.get("/", (req, res) => {
+  res.redirect("/api/tasks");
+});
 
-dbConnection.sync();
+app.get("/health", (req, res) => {
+  res.json({ status: "ok" });
+});
 
-app.listen(3000, () => console.log('Server running on port 3000'))
+
+
+dbConnection.sync().then(() => {
+  app.listen(3000, () => {
+    console.log("Server running on http://localhost:3000");
+  });
+});
