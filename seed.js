@@ -1,11 +1,22 @@
+const dbConnect = require('./db');
 const User = require('./models/User');
-const Task = require('./models/user');
-const dbConnection = require('./db');
+const Task = require('./models/Task');
 
-dbConnection.sync({force: true});
+async function seed() {
+  await dbConnect.sync({ force: true }); // wipe + rebuild — only ever in a seed script
 
-User.create({
+  const danny = await User.create({
     name: "Danny S.",
     email: "daniel.sullivan.ttp@gmail.com",
-    password: "root"
-})
+    password: "rootplus4",
+  });
+
+  await Task.create({ title: "Develop Front-end", priority: 3, status: "todo", UserId: danny.id });
+  await Task.create({ title: "Develpo Back-end", priority: 2, status: "doing", UserId: danny.id });
+  await Task.create({ title: "connect Front-end to Back-end", priority: 1, status: "done", UserId: danny.id });
+
+  console.log("Seeded!");
+  await dbConnect.close();
+}
+
+seed();
